@@ -1,25 +1,32 @@
-require("dotenv").config();
-const express = require("express");
-const mongoose = require("mongoose");
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import connectDB from "./config/db.js";
+import authRoutes from "./routes/authRoutes.js";
+import taskRoutes from "./routes/taskRoutes.js";
+
+
+dotenv.config();
 
 const app = express();
 
+// middleware
+app.use(cors());
 app.use(express.json());
+app.use("/api/auth", authRoutes);
+app.use("/api/tasks", taskRoutes);
 
-// MongoDB connection
-mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log("MongoDB Connected ✔"))
-.catch(err => console.log("MongoDB Error ❌", err));
+// connect DB
+connectDB();
 
-// Test route
+// test route
 app.get("/", (req, res) => {
-    res.send("Task Management Backend is Running 🚀");
+  res.send("Server is running!");
 });
 
-// Server start
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5050;
+
 
 app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-    console.log("MONGO_URI:", process.env.MONGO_URI);
+  console.log(`Server running on port ${PORT}`);
 });
